@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyOS - AI Smart Study Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">📖</div>
+    <span>Study<em>OS</em></span>
+  </div>
+  <div class="sidebar-nav">
+    <div class="nav-item active" data-page="dashboard"><span class="icon">🏠</span> Dashboard</div>
+    <div class="nav-item" data-page="planner"><span class="icon">📅</span> Study Planner</div>
+    <div class="nav-item" data-page="tasks"><span class="icon">✅</span> Task Manager</div>
+    <div class="nav-item" data-page="timer"><span class="icon">⏱️</span> Pomodoro Timer</div>
+    <div class="nav-item" data-page="analytics"><span class="icon">📊</span> Analytics</div>
+    <div class="nav-item" data-page="settings"><span class="icon">⚙️</span> Settings</div>
+  </div>
+  <div class="sidebar-bottom">
+    <div class="sidebar-user" id="sidebarUser">
+      <div class="sidebar-avatar" id="sidebarAvatar">S</div>
+      <div class="sidebar-user-info">
+        <div class="sidebar-user-name" id="sidebarName">Student</div>
+        <div class="sidebar-user-email" id="sidebarEmail">student@studyos.app</div>
+      </div>
+    </div>
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <span id="themeIcon">🌙</span>
+      <span id="themeLabel">Dark Mode</span>
+    </button>
+    <button class="logout-btn" onclick="handleLogout()">
+      <span>🚪</span> Sign Out
+    </button>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;">
+      <button class="hamburger" onclick="toggleSidebar()">☰</button>
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="streak-badge">🔥 <span id="streakBadge">0</span> day streak</div>
+      <div class="avatar-wrap" id="avatarWrap">
+        <div class="avatar" id="avatarEl" onclick="toggleProfile(event)" title="View Profile">S</div>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="pd-header">
+            <div class="pd-avatar" id="pdAvatar">S</div>
+            <div class="pd-info">
+              <div class="pd-name" id="pdName">Student</div>
+              <div class="pd-email" id="pdEmail">student@studyos.app</div>
+            </div>
+          </div>
+          <div class="pd-stats">
+            <div class="pd-stat"><div class="pd-stat-val" id="pdTasks">0/0</div><div class="pd-stat-label">Tasks</div></div>
+            <div class="pd-stat"><div class="pd-stat-val" id="pdStreak">0</div><div class="pd-stat-label">Streak</div></div>
+            <div class="pd-stat"><div class="pd-stat-val" id="pdHours">0</div><div class="pd-stat-label">Hours</div></div>
+          </div>
+          <div class="pd-divider"></div>
+          <div class="pd-menu">
+            <div class="pd-item" onclick="closeProfile();navigate('settings')"><span class="pd-item-icon">⚙️</span> Settings</div>
+            <div class="pd-item" onclick="closeProfile();navigate('analytics')"><span class="pd-item-icon">📊</span> My Analytics</div>
+            <div class="pd-item" onclick="closeProfile();exportData()"><span class="pd-item-icon">📥</span> Export My Data</div>
+          </div>
+          <div class="pd-divider"></div>
+          <div class="pd-item pd-logout" onclick="handleLogout()"><span class="pd-item-icon">🚪</span> Sign Out</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD PAGE -->
+    <div class="page active" id="page-dashboard">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-val" id="st-total">0</div><div class="stat-label">Total Tasks</div></div>
+        <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val" id="st-done">0</div><div class="stat-label">Completed</div></div>
+        <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-val" id="st-pending">0</div><div class="stat-label">Pending</div></div>
+        <div class="stat-card"><div class="stat-icon">🕐</div><div class="stat-val" id="st-hours">0</div><div class="stat-label">Study Hours</div></div>
+        <div class="stat-card"><div class="stat-icon">🔥</div><div class="stat-val" id="st-streak">0</div><div class="stat-label">Day Streak</div></div>
+      </div>
+      <div class="quote-card">
+        <div id="quoteText">The secret of getting ahead is getting started.</div>
+        <div class="quote-author" id="quoteAuthor">— Mark Twain</div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title">📈 Study Progress <span id="progressPct">0%</span></div>
+          <div class="progress-wrap">
+            <div class="progress-label"><span>Overall Completion</span><span id="progressLabel">0 / 0</span></div>
+            <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2))"></div></div>
+          </div>
+          <div style="margin-top:16px;">
+            <div class="progress-wrap">
+              <div class="progress-label"><span>Today's Goal</span><span id="todayProgressLabel">0 / 0</span></div>
+              <div class="progress-bar"><div class="progress-fill" id="todayProgressFill" style="width:0%;background:linear-gradient(90deg,var(--success),var(--accent3))"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">📅 Today's Tasks</div>
+          <div id="todayTasks"></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📊 Weekly Study Chart</div>
+        <div class="chart-wrap"><canvas id="weeklyChart"></canvas></div>
+      </div>
+    </div>
+
+    <!-- PLANNER PAGE -->
+    <div class="page" id="page-planner">
+      <div id="branchSelectSection">
+        <h2 style="font-size:20px;margin-bottom:6px;">Select Your Engineering Branch</h2>
+        <p style="color:var(--text2);font-size:14px;margin-bottom:22px;">We will auto-generate a smart timetable based on your branch and available study hours.</p>
+        <div class="branch-grid" id="branchGrid"></div>
+        <div class="planner-setup" id="plannerSetup" style="display:none;">
+          <div class="panel">
+            <div class="panel-title">⏰ Set Daily Study Hours</div>
+            <p style="font-size:13px;color:var(--text2);margin-bottom:12px;">How many hours can you study per day?</p>
+            <div class="hours-input-wrap">
+              <input type="range" min="1" max="12" value="4" id="hoursRange" oninput="updateHoursVal(this.value)">
+              <div class="hours-val" id="hoursVal">4 hrs</div>
+            </div>
+            <button class="btn btn-primary" onclick="generateTimetable()" style="margin-top:12px;width:100%;">🗓️ Generate Smart Timetable</button>
+          </div>
+        </div>
+      </div>
+      <div id="timetableSection" style="display:none;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+          <div>
+            <h2 style="font-size:19px;" id="ttBranchTitle"></h2>
+            <p style="color:var(--text2);font-size:13px;margin-top:3px;" id="ttSubtitle"></p>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="resetPlanner()">← Change Branch</button>
+        </div>
+        <div class="panel">
+          <div class="panel-title">🗓️ AI-Generated Timetable <span>Prioritized by difficulty</span></div>
+          <table class="timetable">
+            <thead><tr><th>Subject</th><th>Daily Time</th><th>Difficulty</th><th>Weekly Hours</th></tr></thead>
+            <tbody id="timetableBody"></tbody>
+          </table>
+        </div>
+        <div class="panel" style="margin-top:20px;">
+          <div class="panel-title">📚 Subjects Overview</div>
+          <div id="subjectTags" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TASKS PAGE -->
+    <div class="page" id="page-tasks">
+      <div class="task-controls">
+        <button class="btn btn-primary" onclick="openAddTask()">+ Add Task</button>
+      </div>
+      <div class="search-filter-row">
+        <input class="search-input" type="text" id="searchInput" placeholder="🔍 Search tasks..." oninput="renderTasks()">
+        <select class="filter-select" id="filterPriority" onchange="renderTasks()">
+          <option value="">All Priorities</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+        <select class="filter-select" id="filterStatus" onchange="renderTasks()">
+          <option value="">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="completed">Completed</option>
+        </select>
+        <select class="filter-select" id="filterSubject" onchange="renderTasks()">
+          <option value="">All Subjects</option>
+        </select>
+      </div>
+      <div class="tasks-list" id="tasksList"></div>
+    </div>
+
+    <!-- TIMER PAGE -->
+    <div class="page" id="page-timer">
+      <div style="max-width:520px;margin:0 auto;">
+        <div class="panel pomodoro-container">
+          <div class="pomo-mode-tabs">
+            <button class="pomo-tab active" onclick="setPomodoroMode('focus',this)">🎯 Focus</button>
+            <button class="pomo-tab" onclick="setPomodoroMode('short',this)">☕ Short Break</button>
+            <button class="pomo-tab" onclick="setPomodoroMode('long',this)">🛌 Long Break</button>
+          </div>
+          <div class="timer-ring-wrap">
+            <svg width="240" height="240" viewBox="0 0 240 240">
+              <circle class="timer-circle-bg" cx="120" cy="120" r="108"/>
+              <circle class="timer-circle-fill" id="timerCircle" cx="120" cy="120" r="108" stroke-dasharray="678.6" stroke-dashoffset="0"/>
+            </svg>
+            <div class="timer-display">
+              <div class="timer-time" id="timerDisplay">25:00</div>
+              <div class="timer-session-label" id="timerLabel">Focus Session</div>
+            </div>
+          </div>
+          <div class="timer-controls">
+            <button class="timer-btn timer-btn-start" id="startBtn" onclick="startTimer()">▶ Start</button>
+            <button class="timer-btn timer-btn-pause" id="pauseBtn" onclick="pauseTimer()" style="display:none;">⏸ Pause</button>
+            <button class="timer-btn timer-btn-reset" onclick="resetTimer()">↺ Reset</button>
+          </div>
+          <div class="pomo-sessions-count" id="sessionDots"></div>
+          <div class="pomo-stats">
+            <div class="pomo-stat"><div class="pomo-stat-val" id="pomoDone">0</div><div class="pomo-stat-label">Sessions Done</div></div>
+            <div class="pomo-stat"><div class="pomo-stat-val" id="pomoMins">0</div><div class="pomo-stat-label">Mins Focused</div></div>
+            <div class="pomo-stat"><div class="pomo-stat-val" id="pomoBreaks">0</div><div class="pomo-stat-label">Breaks Taken</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS PAGE -->
+    <div class="page" id="page-analytics">
+      <div class="analytics-stat-grid" id="analyticsStats"></div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-title">📚 Hours Per Subject</div>
+          <div class="chart-wrap-lg"><canvas id="barChart"></canvas></div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">✅ Task Completion</div>
+          <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:20px;">
+        <div class="panel-title">📈 Weekly Progress</div>
+        <div class="chart-wrap-lg"><canvas id="lineChart"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">🔥 Study Streak Calendar <span>Last 30 days</span></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+          <div style="display:flex;gap:16px;">
+            <div><span style="color:var(--accent);font-family:'Syne',sans-serif;font-size:22px;font-weight:800;" id="curStreak">0</span><div style="font-size:12px;color:var(--text2);">Current Streak</div></div>
+            <div><span style="color:var(--accent4);font-family:'Syne',sans-serif;font-size:22px;font-weight:800;" id="longestStreak">0</span><div style="font-size:12px;color:var(--text2);">Longest Streak</div></div>
+          </div>
+          <button class="btn btn-success btn-sm" onclick="markTodayStudied()">✓ Mark Today as Studied</button>
+        </div>
+        <div class="streak-grid" id="streakCalendar"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="settings-section">
+        <div class="settings-title">Profile</div>
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-label">Your Name</div>
+            <div class="settings-row-desc">Displayed on the dashboard header</div>
+          </div>
+          <div class="name-input-wrap">
+            <input class="form-input" type="text" id="nameInput" placeholder="Enter your name" style="width:180px;" oninput="saveName()">
+          </div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">Appearance</div>
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-label">Dark Mode</div>
+            <div class="settings-row-desc">Toggle between dark and light theme</div>
+          </div>
+          <div class="toggle-switch" id="themeToggleSwitch" onclick="toggleTheme()"><div class="toggle-knob"></div></div>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">Data Management</div>
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-label">Export Data</div>
+            <div class="settings-row-desc">Download your study data as JSON</div>
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="exportData()">📥 Export</button>
+        </div>
+        <div class="settings-row">
+          <div class="settings-row-left">
+            <div class="settings-row-label">Clear All Data</div>
+            <div class="settings-row-desc">Permanently delete all your study data</div>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="clearAllData()">🗑️ Clear</button>
+        </div>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">About</div>
+        <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
+          <div class="settings-row-label">StudyOS v1.0</div>
+          <div class="settings-row-desc">AI Smart Study Planner - Built with HTML5, CSS3 and Vanilla JS</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TASK MODAL -->
+<div class="modal-overlay" id="taskModal">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="modalTitle">Add Task</span>
+      <button class="icon-btn" onclick="closeModal()" style="font-size:18px;">✕</button>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Task Title *</label>
+      <input class="form-input" type="text" id="taskTitle" placeholder="e.g. Complete Chapter 5">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Subject</label>
+        <input class="form-input" type="text" id="taskSubject" placeholder="e.g. Data Structures">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Priority</label>
+        <select class="form-input" id="taskPriority">
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Deadline</label>
+        <input class="form-input" type="date" id="taskDeadline">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Est. Hours</label>
+        <input class="form-input" type="number" id="taskHours" min="0.5" max="12" step="0.5" value="1">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveTask()">Save Task</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var raw=localStorage.getItem('so_session');
+  if(!raw){window.location.replace('login.html');return;}
+  try{var s=JSON.parse(raw);if(!s||!s.loggedIn||!s.userId){window.location.replace('login.html');}}
+  catch(e){window.location.replace('login.html');}
+})();
+</script>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyOS - Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0e0f14;--bg2:#14151c;--bg3:#1a1b25;--card:#1e2030;--border:#2a2d3e;
+  --accent:#7c6af7;--accent2:#f7816a;--accent3:#4fd1c5;
+  --text:#e8e9f0;--text2:#8b8fa8;--text3:#5a5e75;
+  --success:#4fd1a5;--danger:#f76a6a;--warning:#f7c46a;
+  --radius:16px;--radius-sm:9px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;overflow:hidden;}
+.left-panel{flex:1;position:relative;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:60px;overflow:hidden;}
+.left-panel::before{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(124,106,247,0.07) 1px,transparent 1px),linear-gradient(90deg,rgba(124,106,247,0.07) 1px,transparent 1px);background-size:48px 48px;animation:gridShift 20s linear infinite;}
+@keyframes gridShift{0%{background-position:0 0}100%{background-position:48px 48px}}
+.orb{position:absolute;border-radius:50%;filter:blur(80px);opacity:.18;animation:orbFloat 8s ease-in-out infinite;}
+.orb1{width:420px;height:420px;background:var(--accent);top:-100px;left:-80px;}
+.orb2{width:300px;height:300px;background:var(--accent2);bottom:-50px;right:60px;animation-delay:-3s;}
+.orb3{width:200px;height:200px;background:var(--accent3);top:50%;left:40%;animation-delay:-5s;}
+@keyframes orbFloat{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(20px,-30px) scale(1.05)}66%{transform:translate(-15px,20px) scale(.95)}}
+.left-content{position:relative;z-index:1;max-width:520px;}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:52px;}
+.brand-icon{width:48px;height:48px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 8px 32px rgba(124,106,247,.4);}
+.brand-name{font-family:'Syne',sans-serif;font-weight:800;font-size:22px;letter-spacing:-.5px;}
+.brand-name em{color:var(--accent);font-style:normal;}
+.hero-tag{display:inline-flex;align-items:center;gap:6px;background:rgba(124,106,247,.12);border:1px solid rgba(124,106,247,.25);color:var(--accent);font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:22px;letter-spacing:.5px;text-transform:uppercase;}
+.hero-title{font-family:'Syne',sans-serif;font-size:clamp(34px,4vw,52px);font-weight:800;line-height:1.1;margin-bottom:20px;letter-spacing:-1.5px;}
+.hero-title .grad{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.hero-desc{font-size:16px;color:var(--text2);line-height:1.7;margin-bottom:44px;max-width:400px;}
+.features{display:flex;flex-direction:column;gap:14px;}
+.feature-item{display:flex;align-items:center;gap:14px;opacity:0;transform:translateX(-20px);animation:slideIn .5s ease forwards;}
+.feature-item:nth-child(1){animation-delay:.2s}.feature-item:nth-child(2){animation-delay:.35s}
+.feature-item:nth-child(3){animation-delay:.5s}.feature-item:nth-child(4){animation-delay:.65s}
+@keyframes slideIn{to{opacity:1;transform:translateX(0)}}
+.feature-icon{width:38px;height:38px;border-radius:10px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.feature-text{font-size:14px;color:var(--text2);}
+.feature-text strong{color:var(--text);font-weight:600;}
+.right-panel{width:480px;flex-shrink:0;background:var(--bg2);border-left:1px solid var(--border);display:flex;align-items:center;justify-content:center;padding:40px;animation:panelIn .5s ease;}
+@keyframes panelIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+.auth-card{width:100%;max-width:380px;}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:var(--radius-sm);padding:4px;margin-bottom:30px;gap:4px;}
+.auth-tab{flex:1;padding:9px;border:none;background:none;border-radius:6px;color:var(--text2);font-size:14px;font-weight:600;font-family:'Syne',sans-serif;cursor:pointer;transition:all .2s;}
+.auth-tab.active{background:var(--card);color:var(--text);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+.auth-form{display:none;}
+.auth-form.active{display:block;animation:fadeUp .3s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.auth-heading{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;margin-bottom:6px;}
+.auth-subheading{font-size:13px;color:var(--text2);margin-bottom:26px;}
+.form-group{margin-bottom:16px;}
+.form-label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:7px;text-transform:uppercase;letter-spacing:.6px;}
+.form-input-wrap{position:relative;}
+.input-icon{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.5;pointer-events:none;}
+.form-input{width:100%;background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:11px 13px 11px 40px;color:var(--text);font-size:14px;font-family:'DM Sans',sans-serif;outline:none;transition:all .2s;}
+.form-input:focus{border-color:var(--accent);background:rgba(124,106,247,.05);box-shadow:0 0 0 3px rgba(124,106,247,.1);}
+.form-input.error{border-color:var(--danger);}
+.password-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px;transition:color .2s;}
+.password-toggle:hover{color:var(--text2);}
+.form-error{font-size:12px;color:var(--danger);margin-top:5px;display:none;}
+.form-error.show{display:block;}
+.forgot-row{display:flex;justify-content:flex-end;margin-top:-8px;margin-bottom:16px;}
+.forgot-link{font-size:12px;color:var(--accent);cursor:pointer;transition:opacity .2s;}
+.forgot-link:hover{opacity:.75;}
+.btn-auth{width:100%;padding:13px;background:linear-gradient(135deg,var(--accent),#6a59e0);border:none;border-radius:var(--radius-sm);color:#fff;font-size:15px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:all .2s;position:relative;overflow:hidden;letter-spacing:.3px;margin-bottom:20px;}
+.btn-auth:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(124,106,247,.4);}
+.btn-auth.loading{pointer-events:none;}
+.btn-auth.loading::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);animation:shimmer 1s infinite;}
+@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.divider{display:flex;align-items:center;gap:12px;margin-bottom:20px;color:var(--text3);font-size:12px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+.guest-btn{width:100%;padding:11px;background:transparent;border:1.5px solid var(--border);border-radius:var(--radius-sm);color:var(--text2);font-size:14px;font-weight:500;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.guest-btn:hover{background:var(--bg3);color:var(--text);border-color:var(--text3);}
+.terms{font-size:11px;color:var(--text3);text-align:center;margin-top:20px;line-height:1.6;}
+.strength-wrap{margin-top:8px;}
+.strength-bars{display:flex;gap:4px;margin-bottom:4px;}
+.strength-bar{flex:1;height:3px;border-radius:2px;background:var(--bg3);transition:background .3s;}
+.strength-label{font-size:11px;color:var(--text3);}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--card);border:1px solid var(--border);border-radius:50px;padding:12px 24px;font-size:14px;font-weight:500;display:flex;align-items:center;gap:8px;box-shadow:0 8px 32px rgba(0,0,0,.4);transition:transform .4s cubic-bezier(.34,1.56,.64,1);z-index:9999;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+.toast.success{border-color:var(--success);color:var(--success);}
+.toast.error{border-color:var(--danger);color:var(--danger);}
+@media(max-width:900px){.left-panel{display:none;}.right-panel{width:100%;border-left:none;}}
+@media(max-width:480px){.right-panel{padding:28px 20px;}}
+</style>
+</head>
+<body>
+
+<div class="left-panel">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+  <div class="left-content">
+    <div class="brand">
+      <div class="brand-icon">📖</div>
+      <div class="brand-name">Study<em>OS</em></div>
+    </div>
+    <div class="hero-tag">✦ AI-Powered Study Planner</div>
+    <h1 class="hero-title">Study Smarter,<br><span class="grad">Achieve More.</span></h1>
+    <p class="hero-desc">Your all-in-one academic command center. Plan, track, focus, and analyse — powered by intelligent scheduling.</p>
+    <div class="features">
+      <div class="feature-item"><div class="feature-icon">🗓️</div><div class="feature-text"><strong>AI Timetable</strong> — Auto-schedules by subject difficulty</div></div>
+      <div class="feature-item"><div class="feature-icon">⏱️</div><div class="feature-text"><strong>Pomodoro Timer</strong> — Distraction-free focus sessions</div></div>
+      <div class="feature-item"><div class="feature-icon">📊</div><div class="feature-text"><strong>Analytics</strong> — Track progress with beautiful charts</div></div>
+      <div class="feature-item"><div class="feature-icon">🔥</div><div class="feature-text"><strong>Streak Tracker</strong> — Build a consistent study habit</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="right-panel">
+  <div class="auth-card">
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchTab('login',this)">Sign In</button>
+      <button class="auth-tab" onclick="switchTab('register',this)">Sign Up</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-form active" id="form-login">
+      <div class="auth-heading">Welcome back 👋</div>
+      <div class="auth-subheading">Sign in to continue your study journey</div>
+      <div class="form-group">
+        <label class="form-label">Email or Username</label>
+        <div class="form-input-wrap">
+          <span class="input-icon">👤</span>
+          <input class="form-input" type="text" id="loginId" placeholder="you@example.com" autocomplete="username">
+        </div>
+        <div class="form-error" id="loginIdErr">Please enter your email or username</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="form-input-wrap">
+          <span class="input-icon">🔒</span>
+          <input class="form-input" type="password" id="loginPass" placeholder="Enter your password" autocomplete="current-password">
+          <button class="password-toggle" type="button" onclick="togglePass('loginPass',this)">👁️</button>
+        </div>
+        <div class="form-error" id="loginPassErr">Please enter your password</div>
+      </div>
+      <div class="forgot-row">
+        <span class="forgot-link" onclick="showToast('Password reset sent! (demo)','success')">Forgot password?</span>
+      </div>
+      <button class="btn-auth" id="loginBtn" onclick="handleLogin()">Sign In →</button>
+      <div class="divider">or</div>
+      <button class="guest-btn" onclick="guestLogin()">👤 Continue as Guest</button>
+      <div class="terms">Demo account: <strong>demo</strong> / <strong>demo123</strong></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="auth-form" id="form-register">
+      <div class="auth-heading">Create account ✨</div>
+      <div class="auth-subheading">Start your smart study journey today</div>
+      <div class="form-group">
+        <label class="form-label">Full Name</label>
+        <div class="form-input-wrap">
+          <span class="input-icon">✏️</span>
+          <input class="form-input" type="text" id="regName" placeholder="Your full name" autocomplete="name">
+        </div>
+        <div class="form-error" id="regNameErr">Please enter your name</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <div class="form-input-wrap">
+          <span class="input-icon">📧</span>
+          <input class="form-input" type="email" id="regEmail" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="form-error" id="regEmailErr">Please enter a valid email</div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <div class="form-input-wrap">
+          <span class="input-icon">🔒</span>
+          <input class="form-input" type="password" id="regPass" placeholder="Min. 6 characters" autocomplete="new-password" oninput="checkStrength(this.value)">
+          <button class="password-toggle" type="button" onclick="togglePass('regPass',this)">👁️</button>
+        </div>
+        <div class="strength-wrap">
+          <div class="strength-bars">
+            <div class="strength-bar" id="sb1"></div><div class="strength-bar" id="sb2"></div>
+            <div class="strength-bar" id="sb3"></div><div class="strength-bar" id="sb4"></div>
+          </div>
+          <div class="strength-label" id="strengthLabel"></div>
+        </div>
+        <div class="form-error" id="regPassErr">Password must be at least 6 characters</div>
+      </div>
+      <button class="btn-auth" id="registerBtn" onclick="handleRegister()">Create Account →</button>
+      <div class="divider">or</div>
+      <button class="guest-btn" onclick="guestLogin()">👤 Continue as Guest</button>
+      <div class="terms">By signing up you agree to our Terms and Privacy Policy</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+function uuid(){
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,function(c){
+    var r=Math.random()*16|0;
+    return(c==='x'?r:(r&0x3|0x8)).toString(16);
+  });
+}
+function switchTab(tab,btn){
+  document.querySelectorAll('.auth-tab').forEach(function(t){t.classList.remove('active');});
+  document.querySelectorAll('.auth-form').forEach(function(f){f.classList.remove('active');});
+  btn.classList.add('active');
+  document.getElementById('form-'+tab).classList.add('active');
+  clearErrors();
+}
+function togglePass(id,btn){
+  var inp=document.getElementById(id);
+  inp.type=inp.type==='password'?'text':'password';
+  btn.textContent=inp.type==='text'?'🙈':'👁️';
+}
+function checkStrength(val){
+  var bars=['sb1','sb2','sb3','sb4'].map(function(id){return document.getElementById(id);});
+  var label=document.getElementById('strengthLabel');
+  bars.forEach(function(b){b.style.background='';});
+  var score=0;
+  if(val.length>=6)score++;
+  if(val.length>=10)score++;
+  if(/[A-Z]/.test(val)&&/[0-9]/.test(val))score++;
+  if(/[^A-Za-z0-9]/.test(val))score++;
+  var colors=['#f76a6a','#f7c46a','#7c6af7','#4fd1a5'];
+  var labels=['','Weak','Fair','Strong','Very Strong'];
+  for(var i=0;i<score;i++)bars[i].style.background=colors[score-1];
+  label.textContent=val.length?labels[score]:'';
+  label.style.color=colors[score-1]||'';
+}
+function showErr(inputId,errId){
+  document.getElementById(inputId).classList.add('error');
+  document.getElementById(errId).classList.add('show');
+}
+function clearErrors(){
+  document.querySelectorAll('.form-input').forEach(function(i){i.classList.remove('error');});
+  document.querySelectorAll('.form-error').forEach(function(e){e.classList.remove('show');});
+}
+function handleLogin(){
+  clearErrors();
+  var id=document.getElementById('loginId').value.trim();
+  var pass=document.getElementById('loginPass').value;
+  var ok=true;
+  if(!id){showErr('loginId','loginIdErr');ok=false;}
+  if(!pass){showErr('loginPass','loginPassErr');ok=false;}
+  if(!ok)return;
+  var btn=document.getElementById('loginBtn');
+  btn.classList.add('loading');btn.textContent='Signing in...';
+  setTimeout(function(){
+    btn.classList.remove('loading');btn.textContent='Sign In →';
+    var users=JSON.parse(localStorage.getItem('so_users')||'[]');
+    var user=users.find(function(u){return(u.email===id||u.username===id)&&u.password===pass;});
+    if(user){
+      startSession(user.userId,user.name,user.email);
+    }else if((id==='demo'||id==='demo@studyos.app')&&pass==='demo123'){
+      startSession('demo-user-0000-0000-studyos','Demo Student','demo@studyos.app');
+    }else{
+      showToast('Invalid credentials. Try demo / demo123','error');
+      document.getElementById('loginId').classList.add('error');
+      document.getElementById('loginPass').classList.add('error');
+    }
+  },800);
+}
+function handleRegister(){
+  clearErrors();
+  var name=document.getElementById('regName').value.trim();
+  var email=document.getElementById('regEmail').value.trim();
+  var pass=document.getElementById('regPass').value;
+  var ok=true;
+  if(!name){showErr('regName','regNameErr');ok=false;}
+  if(!email||!/\S+@\S+\.\S+/.test(email)){showErr('regEmail','regEmailErr');ok=false;}
+  if(pass.length<6){showErr('regPass','regPassErr');ok=false;}
+  if(!ok)return;
+  var btn=document.getElementById('registerBtn');
+  btn.classList.add('loading');btn.textContent='Creating account...';
+  setTimeout(function(){
+    btn.classList.remove('loading');btn.textContent='Create Account →';
+    var users=JSON.parse(localStorage.getItem('so_users')||'[]');
+    if(users.find(function(u){return u.email===email;})){
+      showToast('Email already registered. Please sign in.','error');
+      document.getElementById('regEmail').classList.add('error');
+      return;
+    }
+    var newUser={userId:uuid(),name:name,email:email,username:email.split('@')[0],password:pass};
+    users.push(newUser);
+    localStorage.setItem('so_users',JSON.stringify(users));
+    startSession(newUser.userId,newUser.name,newUser.email);
+  },800);
+}
+function guestLogin(){
+  var guestId=uuid();
+  startSession(guestId,'Guest Student','guest_'+guestId.slice(0,8)+'@studyos.app');
+}
+function startSession(userId,name,email){
+  var session={loggedIn:true,userId:userId,name:name,email:email,loginTime:new Date().toISOString()};
+  localStorage.setItem('so_session',JSON.stringify(session));
+  showToast('Welcome, '+name+'!','success');
+  setTimeout(function(){window.location.href='index.html';},800);
+}
+function showToast(msg,type){
+  var t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast '+(type||'');
+  t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},3200);
+}
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter')return;
+  if(document.getElementById('form-login').classList.contains('active'))handleLogin();
+  else handleRegister();
+});
+(function(){
+  var raw=localStorage.getItem('so_session');
+  if(!raw)return;
+  try{var s=JSON.parse(raw);if(s&&s.loggedIn&&s.userId)window.location.replace('index.html');}
+  catch(e){localStorage.removeItem('so_session');}
+})();
+</script>
+</body>
+</html>
