@@ -6,8 +6,7 @@
 
 ## 🚀 Live Demo
 
-Open `login.html` in any modern browser.
-**Demo credentials:** `demo` / `demo123`
+https://smart-study-plan-vert.vercel.app/login.html
 
 ---
 
